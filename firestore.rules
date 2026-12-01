@@ -1,0 +1,350 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser()
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'mhmmtlavsr344@gmail.com';
+    }
+
+    function isValidMetric(m) {
+      return m is map
+        && m.keys().hasAll(['value', 'label'])
+        && m.keys().hasOnly(['value', 'label', 'labelEn'])
+        && m.value is string && m.value.size() >= 1 && m.value.size() <= 50
+        && m.label is string && m.label.size() >= 1 && m.label.size() <= 120
+        && (!('labelEn' in m) || (m.labelEn is string && m.labelEn.size() <= 120));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidPortfolioSite(data) {
+      return data.keys().hasAll([
+          'brandName', 'fullName', 'roleTitle', 'location', 'availabilityText',
+          'heroHeadline', 'heroLead', 'heroImageUrl', 'aboutText', 'contactEmail',
+          'accentColor', 'metrics', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'brandName', 'fullName', 'roleTitle', 'roleTitleEn', 'location', 'locationEn',
+          'availabilityText', 'availabilityTextEn', 'heroHeadline', 'heroHeadlineEn',
+          'heroLead', 'heroLeadEn', 'heroImageUrl', 'aboutText', 'aboutTextEn', 'aboutImageUrl',
+          'contactEmail', 'socialGithub', 'socialLinkedin', 'socialInstagram', 'socialBehance',
+          'accentColor', 'bgColor', 'textColor', 'fontFamily', 'metrics', 'updatedAt'
+        ])
+        && data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 100
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120
+        && data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 160
+        && (!('roleTitleEn' in data) || (data.roleTitleEn is string && data.roleTitleEn.size() <= 160))
+        && data.location is string && data.location.size() >= 1 && data.location.size() <= 120
+        && (!('locationEn' in data) || (data.locationEn is string && data.locationEn.size() <= 120))
+        && data.availabilityText is string && data.availabilityText.size() >= 1 && data.availabilityText.size() <= 160
+        && (!('availabilityTextEn' in data) || (data.availabilityTextEn is string && data.availabilityTextEn.size() <= 160))
+        && data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 300
+        && (!('heroHeadlineEn' in data) || (data.heroHeadlineEn is string && data.heroHeadlineEn.size() <= 300))
+        && data.heroLead is string && data.heroLead.size() >= 1 && data.heroLead.size() <= 1000
+        && (!('heroLeadEn' in data) || (data.heroLeadEn is string && data.heroLeadEn.size() <= 1000))
+        && data.heroImageUrl is string && data.heroImageUrl.size() <= 500000
+        && data.aboutText is string && data.aboutText.size() >= 1 && data.aboutText.size() <= 4000
+        && (!('aboutTextEn' in data) || (data.aboutTextEn is string && data.aboutTextEn.size() <= 4000))
+        && (!('aboutImageUrl' in data) || (data.aboutImageUrl is string && data.aboutImageUrl.size() <= 400000))
+        && data.contactEmail is string && data.contactEmail.size() >= 3 && data.contactEmail.size() <= 160
+        && (!('socialGithub' in data) || (data.socialGithub is string && data.socialGithub.size() <= 400))
+        && (!('socialLinkedin' in data) || (data.socialLinkedin is string && data.socialLinkedin.size() <= 400))
+        && (!('socialInstagram' in data) || (data.socialInstagram is string && data.socialInstagram.size() <= 400))
+        && (!('socialBehance' in data) || (data.socialBehance is string && data.socialBehance.size() <= 400))
+        && data.accentColor is string && data.accentColor.size() == 7 && data.accentColor.matches('^#[0-9a-fA-F]{6}$')
+        && (!('bgColor' in data) || (data.bgColor is string && data.bgColor.size() == 7 && data.bgColor.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('textColor' in data) || (data.textColor is string && data.textColor.size() == 7 && data.textColor.matches('^#[0-9a-fA-F]{6}$')))
+        && (!('fontFamily' in data) || (data.fontFamily is string && data.fontFamily.size() >= 1 && data.fontFamily.size() <= 60))
+        && data.metrics is list && data.metrics.size() <= 4
+        && (data.metrics.size() < 1 || isValidMetric(data.metrics[0]))
+        && (data.metrics.size() < 2 || isValidMetric(data.metrics[1]))
+        && (data.metrics.size() < 3 || isValidMetric(data.metrics[2]))
+        && (data.metrics.size() < 4 || isValidMetric(data.metrics[3]))
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'year', 'client', 'role', 'summary',
+          'description', 'imageUrl', 'deliverables', 'featured',
+          'published', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'titleEn', 'category', 'categoryEn', 'year', 'client', 'role', 'roleEn',
+          'summary', 'summaryEn', 'description', 'descriptionEn', 'imageUrl', 'liveUrl',
+          'deliverables', 'deliverablesEn', 'featured', 'published', 'sortOrder',
+          'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 120))
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && (!('categoryEn' in data) || (data.categoryEn is string && data.categoryEn.size() <= 60))
+        && data.year is string && data.year.size() >= 4 && data.year.size() <= 20
+        && data.client is string && data.client.size() >= 1 && data.client.size() <= 100
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 100
+        && (!('roleEn' in data) || (data.roleEn is string && data.roleEn.size() <= 100))
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 800
+        && (!('summaryEn' in data) || (data.summaryEn is string && data.summaryEn.size() <= 800))
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 8000
+        && (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 8000))
+        && data.imageUrl is string && data.imageUrl.size() <= 450000
+        && (!('liveUrl' in data) || (data.liveUrl is string && data.liveUrl.size() <= 500))
+        && data.deliverables is list && data.deliverables.size() <= 8
+        && (data.deliverables.size() == 0 || (data.deliverables[0] is string && data.deliverables[0].size() >= 1 && data.deliverables[0].size() <= 100))
+        && (!('deliverablesEn' in data) || (data.deliverablesEn is list && data.deliverablesEn.size() <= 8 && (data.deliverablesEn.size() == 0 || (data.deliverablesEn[0] is string && data.deliverablesEn[0].size() >= 1 && data.deliverablesEn[0].size() <= 100))))
+        && data.featured is bool
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll(['title', 'description', 'deliverables', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'titleEn', 'description', 'descriptionEn', 'deliverables', 'deliverablesEn', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 100))
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 500
+        && (!('descriptionEn' in data) || (data.descriptionEn is string && data.descriptionEn.size() <= 500))
+        && data.deliverables is string && data.deliverables.size() >= 1 && data.deliverables.size() <= 200
+        && (!('deliverablesEn' in data) || (data.deliverablesEn is string && data.deliverablesEn.size() <= 200))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidExperience(data) {
+      return data.keys().hasAll(['period', 'role', 'company', 'summary', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['period', 'periodEn', 'role', 'roleEn', 'company', 'summary', 'summaryEn', 'sortOrder', 'published', 'createdAt', 'updatedAt'])
+        && data.period is string && data.period.size() >= 1 && data.period.size() <= 40
+        && (!('periodEn' in data) || (data.periodEn is string && data.periodEn.size() <= 40))
+        && data.role is string && data.role.size() >= 1 && data.role.size() <= 100
+        && (!('roleEn' in data) || (data.roleEn is string && data.roleEn.size() <= 100))
+        && data.company is string && data.company.size() >= 1 && data.company.size() <= 100
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 400
+        && (!('summaryEn' in data) || (data.summaryEn is string && data.summaryEn.size() <= 400))
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryPhoto(data) {
+      return data.keys().hasAll(['title', 'imageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'titleEn', 'imageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() <= 120
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 120))
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 450000
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBusinessCard(data) {
+      return data.keys().hasAll(['title', 'frontImageUrl', 'backImageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['title', 'titleEn', 'frontImageUrl', 'backImageUrl', 'published', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() <= 120
+        && (!('titleEn' in data) || (data.titleEn is string && data.titleEn.size() <= 120))
+        && data.frontImageUrl is string && data.frontImageUrl.size() >= 1 && data.frontImageUrl.size() <= 450000
+        && data.backImageUrl is string && data.backImageUrl.size() >= 1 && data.backImageUrl.size() <= 450000
+        && data.published is bool
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 10000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactMessage(data) {
+      return data.keys().hasAll(['senderName', 'senderEmail', 'subject', 'message', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['senderName', 'senderEmail', 'subject', 'message', 'isRead', 'createdAt'])
+        && data.senderName is string && data.senderName.size() >= 2 && data.senderName.size() <= 80
+        && data.senderEmail is string && data.senderEmail.size() >= 5 && data.senderEmail.size() <= 120
+        && data.senderEmail.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 120
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 2000
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /portfolio/{siteId} {
+      allow get: if isValidId(siteId);
+      allow list: if false;
+      allow create: if isAdmin()
+        && isValidId(siteId)
+        && isValidPortfolioSite(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(siteId)
+        && isValidPortfolioSite(incoming())
+        && incoming().updatedAt == request.time
+        && (
+          // Action 1: Theme & typography update (bgColor, textColor, accentColor, fontFamily)
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'accentColor', 'bgColor', 'textColor', 'fontFamily', 'updatedAt'
+          ])
+          ||
+          // Action 2: Full portfolio profile & showcase update
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'brandName', 'fullName', 'roleTitle', 'roleTitleEn', 'location', 'locationEn',
+            'availabilityText', 'availabilityTextEn', 'heroHeadline', 'heroHeadlineEn',
+            'heroLead', 'heroLeadEn', 'heroImageUrl', 'aboutText', 'aboutTextEn', 'aboutImageUrl',
+            'contactEmail', 'socialGithub', 'socialLinkedin', 'socialInstagram', 'socialBehance',
+            'accentColor', 'bgColor', 'textColor', 'fontFamily', 'metrics', 'updatedAt'
+          ])
+        );
+      allow delete: if false;
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'titleEn', 'category', 'categoryEn', 'year', 'client', 'role', 'roleEn',
+          'summary', 'summaryEn', 'description', 'descriptionEn', 'imageUrl', 'liveUrl',
+          'deliverables', 'deliverablesEn', 'featured', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(projectId);
+    }
+
+    match /services/{serviceId} {
+      allow get: if isValidId(serviceId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(serviceId)
+        && isValidService(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'titleEn', 'description', 'descriptionEn', 'deliverables', 'deliverablesEn',
+          'sortOrder', 'published', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(serviceId);
+    }
+
+    match /experiences/{experienceId} {
+      allow get: if isValidId(experienceId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(experienceId)
+        && isValidExperience(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(experienceId)
+        && isValidExperience(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'period', 'periodEn', 'role', 'roleEn', 'company', 'summary', 'summaryEn',
+          'sortOrder', 'published', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(experienceId);
+    }
+
+    match /gallery/{photoId} {
+      allow get: if isValidId(photoId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(photoId)
+        && isValidGalleryPhoto(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'titleEn', 'imageUrl', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(photoId);
+    }
+
+    match /businessCards/{cardId} {
+      allow get: if isValidId(cardId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(cardId)
+        && isValidBusinessCard(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(cardId)
+        && isValidBusinessCard(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'titleEn', 'frontImageUrl', 'backImageUrl', 'published', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(cardId);
+    }
+
+    match /messages/{messageId} {
+      allow get: if isAdmin() && isValidId(messageId);
+      allow list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().isRead == false
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(messageId)
+        && isValidContactMessage(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().senderName == existing().senderName
+        && incoming().senderEmail == existing().senderEmail
+        && incoming().subject == existing().subject
+        && incoming().message == existing().message
+        && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']);
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && request.auth.uid == adminId;
+      allow list, create, update, delete: if false;
+    }
+  }
+}

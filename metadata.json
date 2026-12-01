@@ -1,0 +1,6 @@
+{
+  "name": "Dinamik Portfolyo Stüdyosu",
+  "description": "İstediğiniz zaman güncelleyebileceğiniz, Firebase destekli modern ve dinamik portfolyo web sitesi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

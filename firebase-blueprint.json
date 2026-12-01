@@ -1,0 +1,644 @@
+{
+  "entities": {
+    "PortfolioSite": {
+      "title": "PortfolioSite",
+      "description": "Public portfolio site configuration, profile details, hero copy, social links, and highlight metrics.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Short brand or person wordmark displayed in the header."
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Full display name of the portfolio owner."
+        },
+        "roleTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Primary professional discipline or title."
+        },
+        "roleTitleEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "English translation of primary professional discipline or title."
+        },
+        "location": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "City and country location."
+        },
+        "locationEn": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "English translation of location."
+        },
+        "availabilityText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Current project availability note."
+        },
+        "availabilityTextEn": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "English translation of availability note."
+        },
+        "heroHeadline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300,
+          "description": "Main hero display headline."
+        },
+        "heroHeadlineEn": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "English translation of hero headline."
+        },
+        "heroLead": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "description": "Lead paragraph under the hero headline."
+        },
+        "heroLeadEn": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "English translation of hero lead paragraph."
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 500000,
+          "description": "Hero visual asset path, HTTPS URL, or compressed data URI."
+        },
+        "aboutText": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000,
+          "description": "Extended biography and approach statement."
+        },
+        "aboutTextEn": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "English translation of biography and approach statement."
+        },
+        "aboutImageUrl": {
+          "type": "string",
+          "maxLength": 400000,
+          "description": "Optional compact portrait image URL or compressed data URI for the About section."
+        },
+        "contactEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160,
+          "description": "Public studio contact email address."
+        },
+        "socialGithub": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "GitHub profile URL."
+        },
+        "socialLinkedin": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "LinkedIn profile URL."
+        },
+        "socialInstagram": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Instagram profile URL."
+        },
+        "socialBehance": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Behance or Dribbble profile URL."
+        },
+        "accentColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7,
+          "description": "Hex accent color used for primary interactive controls."
+        },
+        "bgColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7,
+          "description": "Hex background color for the portfolio canvas."
+        },
+        "textColor": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$",
+          "maxLength": 7,
+          "description": "Hex primary text color for typography."
+        },
+        "fontFamily": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Selected typography preset identifier."
+        },
+        "metrics": {
+          "type": "array",
+          "description": "Up to 4 highlight metric pairs (value and label)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "brandName",
+        "fullName",
+        "roleTitle",
+        "location",
+        "availabilityText",
+        "heroHeadline",
+        "heroLead",
+        "heroImageUrl",
+        "aboutText",
+        "contactEmail",
+        "accentColor",
+        "metrics",
+        "updatedAt"
+      ]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "A portfolio case study or creative work item.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Project title."
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "English translation of project title."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Discipline category."
+        },
+        "categoryEn": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "English translation of discipline category."
+        },
+        "year": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 20,
+          "description": "Year of completion."
+        },
+        "client": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Client or studio name."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Role in the project."
+        },
+        "roleEn": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "English translation of role in the project."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800,
+          "description": "Short 1-2 sentence overview shown on cards."
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 800,
+          "description": "English translation of project summary."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000,
+          "description": "Detailed case study narrative."
+        },
+        "descriptionEn": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "English translation of case study narrative."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 450000,
+          "description": "Cover image path, HTTPS URL, or compressed data URI."
+        },
+        "liveUrl": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "External live project or case study URL."
+        },
+        "deliverables": {
+          "type": "array",
+          "description": "Up to 8 deliverable labels."
+        },
+        "deliverablesEn": {
+          "type": "array",
+          "description": "Up to 8 English deliverable labels."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Whether the project spans the featured hero slot in the bento grid."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Visibility toggle for public portfolio visitors."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "year",
+        "client",
+        "role",
+        "summary",
+        "description",
+        "imageUrl",
+        "deliverables",
+        "featured",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Core capability or service offering displayed on the portfolio.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Service title."
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "English translation of service title."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "Concise service explanation."
+        },
+        "descriptionEn": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "English translation of service explanation."
+        },
+        "deliverables": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Key outputs separated by typographic dots."
+        },
+        "deliverablesEn": {
+          "type": "string",
+          "maxLength": 200,
+          "description": "English translation of key outputs."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Public visibility flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "title",
+        "description",
+        "deliverables",
+        "sortOrder",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Experience": {
+      "title": "Experience",
+      "description": "Career timeline entry or notable collaboration.",
+      "type": "object",
+      "properties": {
+        "period": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Date span, e.g. 2023 - Günümüz."
+        },
+        "periodEn": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "English date span, e.g. 2023 - Present."
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Position or title."
+        },
+        "roleEn": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "English translation of position or title."
+        },
+        "company": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Organization or studio name."
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400,
+          "description": "Summary of responsibilities and impact."
+        },
+        "summaryEn": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "English summary of responsibilities and impact."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Public visibility flag."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "period",
+        "role",
+        "company",
+        "summary",
+        "sortOrder",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Private inquiry submitted by a portfolio visitor.",
+      "type": "object",
+      "properties": {
+        "senderName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Visitor full name."
+        },
+        "senderEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+          "description": "Visitor reply email address."
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Project or inquiry topic."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 2000,
+          "description": "Inquiry body."
+        },
+        "isRead": {
+          "type": "boolean",
+          "description": "Admin inbox read status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server submission timestamp."
+        }
+      },
+      "required": [
+        "senderName",
+        "senderEmail",
+        "subject",
+        "message",
+        "isRead",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Optional secondary admin user record keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "A photography or visual showcase entry displayed in the responsive gallery grid.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional short title or caption for the photo."
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional English title or caption for the photo."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000,
+          "description": "Photo asset URL or compressed data URI."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Public visibility flag for portfolio visitors."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "imageUrl",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BusinessCard": {
+      "title": "BusinessCard",
+      "description": "A business card design showcasing front and back visuals side by side.",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional card label or client name."
+        },
+        "titleEn": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Optional English card label or client name."
+        },
+        "frontImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000,
+          "description": "Front side image URL or compressed data URI."
+        },
+        "backImageUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000,
+          "description": "Back side image URL or compressed data URI."
+        },
+        "published": {
+          "type": "boolean",
+          "description": "Public visibility flag for portfolio visitors."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "title",
+        "frontImageUrl",
+        "backImageUrl",
+        "published",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portfolio/{siteId}": {
+      "schema": { "$ref": "#/entities/PortfolioSite" },
+      "description": "Single-document public portfolio profile and settings (e.g., /portfolio/main)."
+    },
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Portfolio project case studies; published projects are publicly readable."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Services and capabilities offered by the portfolio owner."
+    },
+    "/experiences/{experienceId}": {
+      "schema": { "$ref": "#/entities/Experience" },
+      "description": "Career timeline entries."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "PII-isolated visitor inquiries; public create-only, strictly admin-readable."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized admin UIDs."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Curated photo gallery entries; published photos are publicly readable."
+    },
+    "/businessCards/{cardId}": {
+      "schema": { "$ref": "#/entities/BusinessCard" },
+      "description": "Business card designs with front and back visuals; published cards are publicly readable."
+    }
+  }
+}
