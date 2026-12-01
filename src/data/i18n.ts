@@ -101,6 +101,8 @@ export const UI_COPY = {
     prevCard: 'Önceki kartvizit',
     nextCard: 'Sonraki kartvizit',
     cardLightboxFallback: 'Kartvizit Tasarımı — Ön & Arka Yüz',
+    quotaTitle: 'Bugünlük sipariş kotası dolmuştur.',
+    quotaSubtitle: 'Yarın tekrar deneyiniz.',
   },
   en: {
     navLabel: 'Main navigation',
@@ -179,5 +181,7 @@ export const UI_COPY = {
     prevCard: 'Previous business card',
     nextCard: 'Next business card',
     cardLightboxFallback: 'Business Card Design — Front & Back',
+    quotaTitle: 'Daily order quota has been reached.',
+    quotaSubtitle: 'Please try again tomorrow.',
   },
 } as const;

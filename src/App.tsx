@@ -19,6 +19,7 @@ import { getContrastTextForHex, getFontPreset } from './data/themes';
 import { auth } from './firebase';
 import {
   checkIsAdminUser,
+  isQuotaExceededError,
   seedInitialPortfolioIfEmpty,
   submitContactMessage,
   subscribeBusinessCards,
@@ -49,6 +50,7 @@ interface CachedTheme {
   textColor?: string;
   accentColor?: string;
   fontFamily?: string;
+  brandName?: string;
 }
 
 function readCachedTheme(): CachedTheme {
@@ -70,6 +72,7 @@ function writeCachedTheme(site: PortfolioSite) {
         textColor: site.textColor,
         accentColor: site.accentColor,
         fontFamily: site.fontFamily,
+        brandName: site.brandName,
       })
     );
   } catch {
@@ -89,7 +92,9 @@ function PortfolioWorkspace() {
     ...cachedTheme,
   }));
   const [hasRemoteSite, setHasRemoteSite] = useState(false);
+  const hasRemoteSiteRef = useRef(false);
   const [siteLoaded, setSiteLoaded] = useState(false);
+  const [quotaExceeded, setQuotaExceeded] = useState(false);
 
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [projectsLoaded, setProjectsLoaded] = useState(false);
@@ -219,8 +224,10 @@ function PortfolioWorkspace() {
   useEffect(() => {
     const unsubSite = subscribePortfolioSite(
       (remoteSite, exists) => {
+        hasRemoteSiteRef.current = exists;
         setHasRemoteSite(exists);
         setSiteLoaded(true);
+        setQuotaExceeded(false);
         if (exists && remoteSite) {
           const merged = { ...DEFAULT_PORTFOLIO_SITE, ...remoteSite };
           setSite(merged);
@@ -229,10 +236,13 @@ function PortfolioWorkspace() {
           setSite(DEFAULT_PORTFOLIO_SITE);
         }
       },
-      () => {
+      (err) => {
         // Prevent unintended seeding on read failures and unblock UI with fallback/cached theme
         seedingAttemptedRef.current = true;
         setSiteLoaded(true);
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
       }
     );
     return () => unsubSite();
@@ -244,14 +254,17 @@ function PortfolioWorkspace() {
     const unsubProjects = subscribeProjects(
       isAdmin,
       (items, hasDocs) => {
-        if (hasDocs || hasRemoteSite) {
+        if (hasDocs || hasRemoteSiteRef.current) {
           setProjects(items);
         } else {
           setProjects(DEFAULT_PROJECTS);
         }
         setProjectsLoaded(true);
       },
-      () => {
+      (err) => {
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
         setProjects((prev) => (prev.length > 0 ? prev : DEFAULT_PROJECTS));
         setProjectsLoaded(true);
       }
@@ -260,14 +273,17 @@ function PortfolioWorkspace() {
     const unsubServices = subscribeServices(
       isAdmin,
       (items, hasDocs) => {
-        if (hasDocs || hasRemoteSite) {
+        if (hasDocs || hasRemoteSiteRef.current) {
           setServices(items);
         } else {
           setServices(DEFAULT_SERVICES);
         }
         setServicesLoaded(true);
       },
-      () => {
+      (err) => {
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
         setServices((prev) => (prev.length > 0 ? prev : DEFAULT_SERVICES));
         setServicesLoaded(true);
       }
@@ -276,14 +292,17 @@ function PortfolioWorkspace() {
     const unsubExperiences = subscribeExperiences(
       isAdmin,
       (items, hasDocs) => {
-        if (hasDocs || hasRemoteSite) {
+        if (hasDocs || hasRemoteSiteRef.current) {
           setExperiences(items);
         } else {
           setExperiences(DEFAULT_EXPERIENCES);
         }
         setExperiencesLoaded(true);
       },
-      () => {
+      (err) => {
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
         setExperiences((prev) => (prev.length > 0 ? prev : DEFAULT_EXPERIENCES));
         setExperiencesLoaded(true);
       }
@@ -295,7 +314,10 @@ function PortfolioWorkspace() {
         setGallery(items);
         setGalleryLoaded(true);
       },
-      () => {
+      (err) => {
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
         setGalleryLoaded(true);
       }
     );
@@ -306,7 +328,10 @@ function PortfolioWorkspace() {
         setBusinessCards(items);
         setCardsLoaded(true);
       },
-      () => {
+      (err) => {
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
         setCardsLoaded(true);
       }
     );
@@ -318,7 +343,7 @@ function PortfolioWorkspace() {
       unsubGallery();
       unsubCards();
     };
-  }, [authReady, isAdmin, hasRemoteSite]);
+  }, [authReady, isAdmin]);
 
   // 4. Messages subscription strictly for verified admin
   useEffect(() => {
@@ -330,19 +355,30 @@ function PortfolioWorkspace() {
       (items) => {
         setMessages(items);
       },
-      () => {
-        // Keep panel usable even if messages subscription fails transiently
+      (err) => {
+        if (isQuotaExceededError(err)) {
+          setQuotaExceeded(true);
+        }
       }
     );
     return () => unsubMessages();
   }, [authReady, isAdmin]);
 
+  const safeBrandName =
+    cachedTheme.brandName && cachedTheme.brandName !== DEFAULT_PORTFOLIO_SITE.brandName
+      ? cachedTheme.brandName
+      : 'Avshar Design';
+
   // Keep page title synchronized only after live Firestore data is loaded
   useEffect(() => {
     if (!siteLoaded) return;
+    if (quotaExceeded) {
+      document.title = `${safeBrandName} — ${t.quotaTitle}`;
+      return;
+    }
     const localizedRole = pickLocalized(lang, site.roleTitle, site.roleTitleEn);
     document.title = `${site.brandName} — ${localizedRole}`;
-  }, [siteLoaded, site.brandName, site.roleTitle, site.roleTitleEn, lang]);
+  }, [siteLoaded, quotaExceeded, safeBrandName, t.quotaTitle, site.brandName, site.roleTitle, site.roleTitleEn, lang]);
 
   // Synchronize dynamic theme colors and font pairing onto :root
   const accentContrast = useMemo(
@@ -500,6 +536,95 @@ function PortfolioWorkspace() {
             <div className="lg:col-span-5 min-h-[320px] lg:min-h-[400px] rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] animate-pulse" />
           </div>
         </main>
+      </div>
+    );
+  }
+
+  if (quotaExceeded) {
+    return (
+      <div id="top" className="min-h-screen flex flex-col site-theme-root">
+        <header className="border-b border-[var(--site-border)] text-[var(--site-text)]">
+          <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-6">
+            <span className="text-lg font-display font-bold tracking-tight text-[var(--site-text)] whitespace-nowrap">
+              {safeBrandName}
+            </span>
+            <div
+              role="group"
+              aria-label={t.langSwitchLabel}
+              className="inline-flex items-center p-0.5 rounded-lg border border-[var(--site-border)] bg-[var(--site-surface)] shrink-0"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('tr')}
+                aria-pressed={lang === 'tr'}
+                className={`px-2.5 py-1 text-[11px] font-mono font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  lang === 'tr'
+                    ? 'bg-[var(--site-text)] text-[var(--site-bg)]'
+                    : 'text-[var(--site-muted)] hover:text-[var(--site-text)]'
+                }`}
+              >
+                TR
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                className={`px-2.5 py-1 text-[11px] font-mono font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap ${
+                  lang === 'en'
+                    ? 'bg-[var(--site-text)] text-[var(--site-bg)]'
+                    : 'text-[var(--site-muted)] hover:text-[var(--site-text)]'
+                }`}
+              >
+                EN
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="flex-1 flex items-center justify-center px-6 py-16">
+          <div className="max-w-xl w-full rounded-2xl border border-[var(--site-border)] bg-[var(--site-surface)] p-8 sm:p-12 text-center space-y-4">
+            <div
+              className="w-2.5 h-2.5 rounded-full mx-auto"
+              style={{ backgroundColor: site.accentColor || DEFAULT_PORTFOLIO_SITE.accentColor }}
+            />
+            <h1 className="text-2xl sm:text-3xl font-display font-semibold tracking-tight text-[var(--site-text)]">
+              {t.quotaTitle}
+            </h1>
+            <p className="text-sm sm:text-base text-[var(--site-muted)] leading-relaxed">
+              {t.quotaSubtitle}
+            </p>
+          </div>
+        </main>
+
+        <footer className="border-t border-[var(--site-border)]">
+          <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between gap-4 text-xs text-[var(--site-muted)]">
+            <span>
+              © {new Date().getFullYear()} {safeBrandName}
+            </span>
+            <button
+              type="button"
+              onClick={() => setStudioOpen(true)}
+              className="text-[var(--site-subtle)] hover:text-[var(--site-text)] transition-colors cursor-pointer"
+            >
+              {isAdmin ? t.adminPanel : t.adminSignIn}
+            </button>
+          </div>
+        </footer>
+
+        <AdminStudioModal
+          isOpen={studioOpen}
+          onClose={() => setStudioOpen(false)}
+          user={user}
+          isAdmin={isAdmin}
+          authLoading={!authReady}
+          site={site}
+          projects={projects}
+          services={services}
+          experiences={experiences}
+          gallery={gallery}
+          businessCards={businessCards}
+          messages={messages}
+        />
       </div>
     );
   }

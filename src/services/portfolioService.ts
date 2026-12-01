@@ -95,6 +95,28 @@ function logSnapshotError(
   }
 }
 
+export function isQuotaExceededError(error: unknown): boolean {
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code).toLowerCase()
+      : '';
+  if (code.includes('resource-exhausted') || code.includes('resource_exhausted')) {
+    return true;
+  }
+
+  const rawMsg = error instanceof Error ? error.message : String(error ?? '');
+  const lower = rawMsg.toLowerCase();
+  if (
+    lower.includes('quota') ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('resource-exhausted')
+  ) {
+    return true;
+  }
+
+  return false;
+}
+
 const FIRESTORE_WRITE_TIMEOUT_MS = 15000;
 
 async function withTimeout<T>(promise: Promise<T>, label = 'Veritabanı işlemi'): Promise<T> {
